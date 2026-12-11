@@ -3,7 +3,7 @@
   "info": {
     "title": "Judoscale Team API",
     "version": "1.0.0",
-    "description": "The Judoscale Team API gives you programmatic access to your team, apps, and processes: manage\nautoscaling settings, review metrics and scaling history, and administer your team.\n\n## Authentication\n\nAuthenticate every request with an API token, sent as a bearer token in the `Authorization`\nheader:\n\n```\nAuthorization: Bearer jdo_...\n```\n\nCreate and manage tokens in your Judoscale team account settings. A missing or invalid token\nreturns `401 authentication_error`.\n\nEach token is scoped to a single team and has a **role** and an **access level**:\n\n- **Role**: `member` or `admin`. Admin-only actions reject `member` tokens with `403 permission_error`.\n- **Access**: read-only or read & write. A read-only token may only make `GET`/`HEAD` requests; any other method returns `403 permission_error`.\n\n## Errors\n\nThe API returns conventional HTTP status codes and a consistent JSON error envelope:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request_error\",\n    \"message\": \"...\",\n    \"param\": \"id\"\n  }\n}\n```\n\n`type` is a stable, machine-readable category; `message` is human-readable. `param` names the\noffending field on validation errors.\n\n| Status | `type` | When |\n| ------ | ------ | ---- |\n| 401 | `authentication_error` | Missing or invalid API token. |\n| 403 | `permission_error` | A read-only token on a write request, or a non-admin token on an admin-only action. |\n| 404 | `not_found` | The requested resource does not exist. |\n| 422 | `invalid_request_error` | The request was malformed or failed validation. |\n| 429 | `rate_limit_error` | Too many requests; the rate limit was exceeded. |\n| 500 | `api_error` | An unexpected error on our end. |\n\n## Pagination\n\nSome list endpoints are paginated, returning up to `100` items per page. A response with more\nitems available includes a `next_cursor`; pass it as the `cursor` query param to fetch the\nnext page. Its absence means you've reached the last page.\n\nRepeat any other filters on every request; a cursor only encodes your position in the list,\nnot the filters that produced it.\n\n## Rate limits\n\nEach API token is limited to 60 requests per minute, plus an additional per-IP limit as a\nbackstop against abuse. Exceeding a limit returns `429 rate_limit_error`; respect the\n`Retry-After` header (seconds to wait) before retrying.\n\n## Browser clients\n\nThe API allows cross-origin requests from any origin. A browser request that sends\n`Authorization` or `Content-Type: application/json` starts with an `OPTIONS` preflight. That\npreflight needs no token and does not count toward the rate limit. Send the bearer token on\nthe request that follows.\n\nResponses include `Access-Control-Allow-Origin: *` and expose `Retry-After` to browser scripts.\nDo not send cookies. The API reads only the bearer token, and it does not allow credentialed\nCORS requests.\n"
+    "description": "The Judoscale Team API gives you programmatic access to your team, apps, and processes: manage\nautoscaling settings, review metrics and scaling history, and administer your team.\n\n## Authentication\n\nAuthenticate every request with an API token, sent as a bearer token in the `Authorization`\nheader:\n\n```\nAuthorization: Bearer jdo_...\n```\n\nCreate and manage tokens in your Judoscale team account settings. A missing or invalid token\nreturns `401 authentication_error`.\n\nEach token is scoped to a single team and has a **role** and an **access level**:\n\n- **Role**: `member` or `admin`. Admin-only actions reject `member` tokens with `403 permission_error`.\n- **Access**: read-only or read & write. A read-only token may only make `GET`/`HEAD` requests; any other method returns `403 permission_error`.\n\n## Errors\n\nThe API returns conventional HTTP status codes and a consistent JSON error envelope:\n\n```json\n{\n  \"error\": {\n    \"type\": \"invalid_request_error\",\n    \"message\": \"...\",\n    \"param\": \"id\"\n  }\n}\n```\n\n`type` is a stable, machine-readable category; `message` is human-readable. `param` names the\noffending field on validation errors.\n\n| Status | `type` | When |\n| ------ | ------ | ---- |\n| 401 | `authentication_error` | Missing or invalid API token. |\n| 403 | `permission_error` | A read-only token on a write request, or a non-admin token on an admin-only action. |\n| 404 | `not_found` | The requested resource does not exist. |\n| 422 | `invalid_request_error` | The request was malformed or failed validation. |\n| 429 | `rate_limit_error` | Too many requests; the rate limit was exceeded. |\n| 500 | `api_error` | An unexpected error on our end. |\n\n## Pagination\n\nSome list endpoints are paginated, returning up to `100` items per page. A response with more\nitems available includes a `next_cursor`; pass it as the `cursor` query param to fetch the\nnext page. Its absence means you've reached the last page.\n\nRepeat any other filters on every request; a cursor only encodes your position in the list,\nnot the filters that produced it.\n\n## Rate limits\n\nEach API token is limited to 60 requests per minute, plus an additional per-IP limit as a\nbackstop against abuse. Exceeding a limit returns `429 rate_limit_error`; respect the\n`Retry-After` header (seconds to wait) before retrying.\n\n## Browser clients\n\nThe API allows cross-origin requests from any origin. A browser request that sends\n`Authorization` or `Content-Type: application/json` starts with an `OPTIONS` preflight. That\npreflight needs no token and does not count toward the rate limit. Send the bearer token on\nthe request that follows.\n\nResponses include `Access-Control-Allow-Origin: *` and expose `Retry-After` to browser scripts.\nDo not send cookies. The API reads only the bearer token, and it does not allow credentialed\nCORS requests.\n\n## Changelog\n\nNew endpoints, fields, and changes to existing behavior are listed in the\n[Team API changelog](/changelog).\n"
   },
   "servers": [
     {
@@ -61,7 +61,7 @@
         "operationId": "createApiToken",
         "x-destructive": false,
         "summary": "Create an API token",
-        "description": "Creates an API token, returning the plain token for use with the API. It cannot be fetched again afterwards.",
+        "description": "Creates an API token, returning the plain token for use with the API.\n\n> [!IMPORTANT]\n> The plain token cannot be fetched again afterwards.",
         "tags": [
           "API Tokens"
         ],
@@ -534,7 +534,7 @@
         "operationId": "pauseAppAutoscaling",
         "x-destructive": false,
         "summary": "Pause autoscaling",
-        "description": "Stops autoscaling for all of the app's processes, without changing their scale. Send a `duration` or an `until` time to resume automatically, or neither to stay paused until resumed. Pausing an app that's already paused replaces its end time.",
+        "description": "Stops autoscaling for all of the app's processes, without changing their scale. Send a `duration` or\nan `until` time to resume automatically, or neither to stay paused until resumed. Pausing an app\nthat's already paused replaces its end time.\n\n> [!NOTE]\n> Judoscale may also pause autoscaling itself in some cases, such as ongoing billing or platform sync\n> problems, and emails your team when it does.",
         "tags": [
           "Apps"
         ],
@@ -1354,7 +1354,7 @@
                     "type": "boolean"
                   },
                   "queue_names": {
-                    "description": "The specific queues to autoscale on, used when `all_queues` is false. Worker processes only.",
+                    "description": "The specific queues to autoscale on. Empty when `all_queues` is true. Worker processes only.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -1470,7 +1470,7 @@
         "operationId": "updateProcessAutoscaleMetrics",
         "x-destructive": false,
         "summary": "Update a process's autoscale metrics",
-        "description": "Sets which metrics drive this process's autoscaling. What you send becomes the enabled set, so\nanything left out is disabled and at least one metric is required. Thresholds are set on the\nprocess itself.\n\nSwitching to `scaling_schedule` seeds a default schedule for a process that has none, which can\nbe managed through its schedule.\n\nSwitching to `response_time`, where available, creates the log drain that ingests response times\nfrom your application logs.",
+        "description": "Sets which metrics drive this process's autoscaling. What you send becomes the enabled set, so\nanything left out is disabled and at least one metric is required. Thresholds are set on the\nprocess itself.\n\n> [!NOTE]\n> Switching to `scaling_schedule` seeds a default schedule for a process that has none, which can\n> be managed through its schedule. Switching to `response_time`, where available, creates the log\n> drain that ingests response times from your application logs.",
         "tags": [
           "Process Autoscale Metrics"
         ],
@@ -1706,7 +1706,7 @@
       "get": {
         "operationId": "getProcessMetricSeriesPerInstance",
         "summary": "Retrieve a metric's time series per instance",
-        "description": "The metric's data points split by instance. The same window, bucket, and retention rules apply. Only available for `queue_time`, `response_time`. At most 25 instances are returned: the ones that reported most recently, then the highest values.",
+        "description": "The metric's data points split by instance. The same window, bucket, and retention rules apply. Only available for web processes, for `queue_time`, `response_time`. At most 25 instances are returned: the ones that reported most recently, then the highest values.",
         "tags": [
           "Process Metrics"
         ],
@@ -2768,6 +2768,22 @@
             "description": "Synced from the platform, can't be changed.",
             "type": "string"
           },
+          "autoscaling_paused_at": {
+            "description": "When autoscaling was paused, or null if it's not paused. Judoscale may also pause it itself.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "autoscaling_paused_until": {
+            "description": "When a paused app resumes autoscaling, or null if it stays paused until resumed.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
           "maintenance_enabled_at": {
             "description": "When maintenance mode was enabled, or null if it's off.",
             "type": [
@@ -2790,27 +2806,13 @@
           "subscription": {
             "description": "The add-on subscription for this app. Null when Judoscale bills the team directly, in which case the subscription belongs to the team instead.",
             "$ref": "#/components/schemas/Subscription"
-          },
-          "autoscaling_paused_at": {
-            "description": "When autoscaling was paused, or null if it's not paused.",
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
-          },
-          "autoscaling_paused_until": {
-            "description": "When a paused app resumes autoscaling, or null if it stays paused until resumed.",
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date-time"
           }
         },
         "required": [
           "id",
           "name",
+          "autoscaling_paused_at",
+          "autoscaling_paused_until",
           "maintenance_enabled_at",
           "webhook_url",
           "created_at",
@@ -3176,6 +3178,10 @@
             "description": "The ceiling of the autoscaling range, in instances.",
             "type": "integer"
           },
+          "scale_override": {
+            "description": "The active temporary scale override, or null when there's none.",
+            "$ref": "#/components/schemas/ScaleOverride"
+          },
           "upscale_quantity": {
             "description": "How many instances to add on an upscale.",
             "type": "integer"
@@ -3211,10 +3217,6 @@
             "type": "string",
             "format": "date-time"
           },
-          "sniping_enabled": {
-            "description": "Automatically restarts instances whose metrics stay well above the rest of the fleet. Web processes only, and only on platforms that support it.",
-            "type": "boolean"
-          },
           "protect_long_jobs": {
             "description": "Wait for in-flight jobs to finish before scaling this worker down. Worker processes only, requires `queue_busy` metric.",
             "type": "boolean"
@@ -3224,15 +3226,15 @@
             "type": "boolean"
           },
           "queue_names": {
-            "description": "The specific queues to autoscale on, used when `all_queues` is false. Worker processes only.",
+            "description": "The specific queues to autoscale on. Empty when `all_queues` is true. Worker processes only.",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
-          "scale_override": {
-            "description": "The active temporary scale override, or null when there's none.",
-            "$ref": "#/components/schemas/ScaleOverride"
+          "sniping_enabled": {
+            "description": "Automatically restarts instances whose metrics stay well above the rest of the fleet. Web processes only, and only on platforms that support it.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -3297,23 +3299,20 @@
             "type": "integer"
           },
           "scale_direction": {
-            "description": "Null when the scale did not change.",
-            "type": [
-              "string",
-              "null"
-            ],
+            "description": "Whether the instance count went up or down.",
+            "type": "string",
             "enum": [
               "up",
-              "down",
-              null
+              "down"
             ]
           },
           "source": {
-            "description": "`autoscale` when Judoscale changed the scale, `external` when it changed outside Judoscale (e.g. the platform dashboard or CLI), or `maintenance` when maintenance mode changed it.",
+            "description": "`autoscale` when Judoscale autoscaled the process, `external` when the change was made on the platform (e.g. its dashboard or CLI), `internal` for other changes made through Judoscale, or `maintenance` when maintenance mode changed it.",
             "type": "string",
             "enum": [
               "autoscale",
               "external",
+              "internal",
               "maintenance"
             ]
           }
@@ -3488,12 +3487,12 @@
             "type": "string",
             "format": "date-time"
           },
-          "api_token": {
-            "$ref": "#/components/schemas/ApiToken"
-          },
           "subscription": {
             "description": "The team's subscription, when Judoscale bills the team directly. Null for add-on customers, whose subscription belongs to each app instead.",
             "$ref": "#/components/schemas/Subscription"
+          },
+          "api_token": {
+            "$ref": "#/components/schemas/ApiToken"
           }
         },
         "required": [
